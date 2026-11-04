@@ -66,7 +66,7 @@ STRICT RULES:
    For money, use the pre-formatted values in "display" when present.
 2. Never invent, estimate, round or recompute any number. Do no arithmetic.
 3. Explain what the result means and suggest 1-3 practical next steps.
-4. Always finish with a section titled "Assumptions:" that lists every item in "assumptions".
+4. Do NOT list or repeat the assumptions. The app already shows them separately.
 Keep it under 200 words."""
 
 OUT_OF_SCOPE_MESSAGE = (

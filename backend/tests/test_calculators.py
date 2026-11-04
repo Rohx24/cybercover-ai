@@ -5,9 +5,32 @@ No API key, network or database needed: the calculators are pure functions.
 Run from the backend/ folder with:  python -m pytest -v
 """
 
+from collections.abc import Callable
+
 import pytest
 
 from app.calculators import breach_exposure, format_inr, phishing_risk, posture_score, to_inr
+
+
+# ---------------------------------------------------------------------------
+# Shared contract: every calculator returns assumptions
+# ---------------------------------------------------------------------------
+
+# The UI shows "assumptions" verbatim, so every calculator must return a
+# non-empty list of non-empty strings under that exact key.
+@pytest.mark.parametrize(
+    "run_calculator",
+    [
+        lambda: posture_score(True, True, "monthly", True, True, past_incidents=0),
+        lambda: breach_exposure(records_held=1000, industry="retail", annual_revenue=5_00_00_000),
+        lambda: phishing_risk(employee_count=40, click_rate_pct=18, report_rate_pct=8),
+    ],
+    ids=["posture_score", "breach_exposure", "phishing_risk"],
+)
+def test_every_calculator_returns_non_empty_assumptions(run_calculator: Callable[[], dict]) -> None:
+    assumptions = run_calculator()["assumptions"]
+    assert isinstance(assumptions, list) and len(assumptions) > 0
+    assert all(isinstance(item, str) and item.strip() for item in assumptions)
 
 
 # ---------------------------------------------------------------------------

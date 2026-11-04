@@ -72,13 +72,15 @@ def render_summary(scenario: str, output: dict) -> None:
 
 
 # Show a full result: summary first, then the explanation, then assumptions.
+# Blank or non-text assumption items are skipped so no empty bullets appear.
 def render_result(result: dict) -> None:
     st.subheader(SCENARIO_TITLES.get(result["scenario"], result["scenario"]))
     render_summary(result["scenario"], result["calculator_output"])
     st.markdown(result["explanation"])
     with st.expander("Assumptions used by the calculator"):
         for assumption in result["assumptions"]:
-            st.markdown(f"- {assumption}")
+            if isinstance(assumption, str) and assumption.strip():
+                st.markdown(f"- {assumption}")
 
 
 # Draw one chat bubble. Results get the rich layout, errors are shown in red.
