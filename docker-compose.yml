@@ -1,0 +1,34 @@
+# Runs the backend (port 8000) and frontend (port 8501) together.
+# Usage:  cp .env.example .env  (add your key)  then  docker compose up --build
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # Inside the container the DB lives on the mounted volume.
+      DB_PATH: /app/data/cybercover.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - cybercover-data:/app/data
+    healthcheck:
+      # python:slim has no curl, so use Python's standard library.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    env_file: .env
+    environment:
+      # Containers reach each other by service name, not localhost.
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  cybercover-data:
