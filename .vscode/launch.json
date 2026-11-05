@@ -32,7 +32,8 @@
   "compounds": [
     {
       "name": "Backend + Frontend",
-      "configurations": ["Backend (FastAPI)", "Frontend (Streamlit)"]
+      "configurations": ["Backend (FastAPI)", "Frontend (Streamlit)"],
+      "stopAll": true
     }
   ]
 }
